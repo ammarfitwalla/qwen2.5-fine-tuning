@@ -1,0 +1,18 @@
+# Diff / comparison questions (not present in training - expect the model to struggle)
+# Run: python test_model.py --questions diff_questions.txt --today 2027-01-01
+
+How much more did BrandA spend than BrandB in 2026?
+Which state had higher total spend in 2025, Maharashtra or Karnataka?
+What was the difference in total spend between Q1 and Q4 2026?
+How much more impressions did Nova get than Zenith in 2025?
+Did total spend increase or decrease from 2025 to 2026?
+How much did total spend change from 2025 to 2026?
+Which state saw the biggest drop in spend from 2024 to 2025?
+How much lower were impressions in May than June 2026?
+What is the difference between the highest and lowest spend product in 2025?
+How much more reach did the top state have than the bottom state in 2026?
+How much more spend did BrandB have than BrandA in Q2 2026?
+Which product had a bigger change in reach from 2024 to 2025?
+How much did total impressions change from 2025 to 2026?
+What was the difference in total spend between Delhi and Maharashtra in 2026?
+Which month had a bigger drop in spend than the previous month in 2025?
