@@ -12,6 +12,10 @@ Copy it here (e.g. `testing/media_slang_chat_merged_16bit/`) or point to it with
 pip install -r requirements.txt
 ```
 
+There is also `test_model.ipynb` — a Colab notebook that mounts Drive and loads the model
+from Drive. Set `DRIVE_FOLDER`, `MODEL_PATH`, and `QUESTIONS_PATH` in its second cell,
+then run the cells.
+
 ## 3. Run
 ```bash
 python test_model.py --model media_slang_chat_merged_16bit --today 2027-01-01
