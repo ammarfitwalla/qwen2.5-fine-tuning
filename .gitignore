@@ -5,4 +5,7 @@ __pycache__/
 sql-model/
 checkpoint-*/
 backup/
+media_slang_chat_adapter/
+media_slang_chat_merged_16bit/
+media_slang_chat_runs/
 .kilo

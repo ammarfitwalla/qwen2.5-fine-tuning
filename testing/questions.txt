@@ -1,0 +1,13 @@
+# One question per line. Lines starting with # are ignored.
+# Override the reference date with: python test_model.py --today 2027-01-01
+
+How much did we spend in Maharashtra last year?
+Top 3 products by reach in 2026
+What were the total impressions across all states in May 2026?
+Which brand spent the least in 2025?
+Show me impressions by state for Q2 2026, highest first
+How many states had zero spend in 2024?
+Money we burned by state for June 2027
+Which month tanked on impressions in 2025
+Aura in Rajasthan, what was the ad spend last April
+Best 3 states on reach for q3 of 2026
