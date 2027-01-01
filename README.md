@@ -1,47 +1,45 @@
-# Fine-Tuning Qwen2.5 on 78k SQL Records
+# Media NL->SQL Fine-Tuning
 
-This repository contains a Jupyter Notebook for fine-tuning the **Qwen2.5** language model on a massive dataset of 78,000 SQL-related examples. The project leverages **Unsloth** for highly efficient training, significantly reducing memory usage and training time.
+Fine-tunes **Qwen2.5-Coder-1.5B** with Unsloth + LoRA on a synthetic, deterministic
+media analytics NL->SQL dataset (spends, impressions, reach by product/state/month/year).
 
-## 🚀 Key Features
+## Main notebooks
+1. **`fine_tune_qwen2_5_media_sql.ipynb`** — trains on the **custom media dataset**
+   (chat template, assistant-only loss). Chat-completions / LangGraph serving contract included.
+   Needs `media_sql_dataset.py` + `media_sql_data/` (see "Dataset setup").
+2. **`fine_tune_qwen2_5_sql.ipynb`** — standalone; trains on the **public**
+   `b-mc2/sql-create-context` dataset (SFTTrainer, 4-bit, eval on held-out schemas).
 
-- **Efficient Fine-Tuning**: Uses [Unsloth](https://github.com/unslothai/unsloth) to achieve up to 2x faster training speeds.
-- **Model**: Qwen2.5 (optimized for instruction following and code generation).
-- **Dataset**: 78,000 high-quality SQL create/context examples.
-- **Methodology**: LoRA (Low-Rank Adaptation) with `r=16` and `alpha=32`, targeting all linear modules for maximum performance.
-- **Platform**: Optimized for Google Colab (Tesla T4 GPU support).
+## Supporting files
+- `media_sql_dataset.py` — deterministic dataset generator (corrected version).
+- `make_train.py` — appends extra pattern coverage to the training split (`train_v2.jsonl`).
+- `media_sql_data/` — generated JSONL splits (`train.jsonl`, `train_v2.jsonl`, `val.jsonl`,
+  `test_slang.jsonl`, `test_templates.jsonl`, `test_phrasing.jsonl`,
+  `test_unseen_date.jsonl`, `handwritten_test.jsonl`, `intents.jsonl`).
 
-## 📂 Project Structure
+## Dataset setup (custom media dataset)
+Place `media_sql_dataset.py` and `media_sql_data/` where the notebook expects them
+(e.g. `/content/drive/MyDrive/qwen-sql-instruct/` on Colab). The chat notebook imports
+`media_sql_dataset as gen` and uses `gen.make_schema`, `gen.build_eval_db`, `gen.exec_match`, etc.
 
-- `fine_tune_qwen2.5_78k_sql_data.ipynb`: The main notebook containing the full training pipeline (loading, adapter application, SFT training, and evaluation).
-- `auto_click.py`: A helper script using `pyautogui` to prevent Google Colab from disconnecting during long training sessions (4+ hours).
-- `assets/`: Contains images and diagrams related to the Qwen model architecture.
+## Regenerate data
+```bash
+python media_sql_dataset.py       # writes media_sql_data/*.jsonl
+python make_train.py media_sql_data  # appends missing patterns -> train_v2.jsonl
+```
+Defaults: 6000 train / 800 val / 600 per test split / 300 unseen-date / 120 handwritten rows.
 
-## 🛠️ Requirements
+## Dataset design
+- Grain: one row per (product/brand, state, month, year) with measures.
+- `spends`/`impressions` additive (SUM); `reach` non-additive (MAX for ranking only).
+- Varied schema identifiers, held-out schemas/slang/templates, unseen date.
+- Every SQL validated by executing gold vs prediction in SQLite (`exec_match`).
 
-To run this notebook, you will need:
-- A GPU (NVIDIA Tesla T4 or better).
-- Python 3.10+
-- Key Libraries:
-  - `unsloth`
-  - `transformers`
-  - `trl`
-  - `torch`
-  - `xformers`
+## Train
+Both notebooks pin dependency versions, mount Drive for checkpoints, and compare base vs
+fine-tuned execution accuracy on a held-out sample.
 
-## 📈 Training Results
-
-The model was trained for **1 epoch** (9,331 steps) with a global batch size of 8.
-- **Hardware**: Tesla T4 GPU.
-- **Duration**: ~4 hours 45 minutes.
-- **Training Loss**: ~0.57 (converged significantly from 0.71).
-
-## 💡 Usage
-
-1. Open `fine_tune_qwen2.5_78k_sql_data.ipynb` in Google Colab.
-2. Ensure the runtime type is set to **GPU (T4)**.
-3. (Optional) Run `python auto_click.py` locally to keep your browser session active while training runs in the background.
-4. Follow the cells sequentially to install dependencies and begin training.
-
-## 📄 License
-
-This project is for educational purposes. Please refer to the [Unsloth License](https://github.com/unslothai/unsloth) and [Qwen Model License](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) for usage restrictions.
+## Notes
+- `backup/` and model outputs (`sql-model/`, `checkpoint-*`) are gitignored.
+- Dataset JSONL is ~12MB and is committed so the project runs without regeneration.
+- License: see Unsloth and Qwen model licenses.
